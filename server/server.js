@@ -9,33 +9,62 @@ const app = express()
 const PORT = process.env.PORT || 5000
 
 // Validar variables de entorno
-if (!process.env.GMAIL_USER || !process.env.GMAIL_PASS || !process.env.ADMIN_EMAIL) {
+if (!process.env.EMAIL_USER || !process.env.CLAVE_EMAIL || !process.env.ADMIN_EMAIL) {
   console.error('❌ Error: Falta configurar variables de entorno')
-  console.error('Asegúrate de que .env tenga: GMAIL_USER, GMAIL_PASS, ADMIN_EMAIL')
+  console.error('Asegúrate de que .env tenga: EMAIL_USER, CLAVE_EMAIL, ADMIN_EMAIL')
   process.exit(1)
 }
 
-// Middleware
-app.use(cors({
-  origin: process.env.CLIENT_URL || 'http://localhost:5173'
-}))
+// Middleware - Configurar CORS para producción y desarrollo
+const corsOptions = {
+  origin: function (origin, callback) {
+    const allowedOrigins = [
+      process.env.CLIENT_URL || 'http://localhost:5173',
+      'https://www.afrocaucanadeaguas.com',
+      'https://afrocaucanadeaguas.com',
+      'http://localhost:5173',
+      'http://localhost:3000'
+    ]
+    
+    // Permitir requests sin origin (como Postman, mobile apps, etc)
+    if (!origin || allowedOrigins.includes(origin)) {
+      callback(null, true)
+    } else {
+      callback(new Error('CORS no permitido para este origen: ' + origin))
+    }
+  },
+  credentials: true,
+  methods: ['GET', 'POST', 'OPTIONS', 'PUT', 'DELETE'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
+  optionsSuccessStatus: 200
+}
+
+app.use(cors(corsOptions))
 app.use(express.json())
 
-// Configurar transporte de Gmail
+// Configurar transporte de Email (usando servidor del hosting)
 let transporter
 try {
+  const smtpHost = process.env.SMTP_HOST || 'mail.afrocaucanadeaguas.com'
+  const smtpPort = parseInt(process.env.SMTP_PORT || '587')
+  const smtpSecure = process.env.SMTP_SECURE === 'true' ? true : false
+  
   transporter = nodemailer.createTransport({
-    host: 'smtp.gmail.com',
-    port: 587,
-    secure: false, // TLS
+    host: smtpHost,
+    port: smtpPort,
+    secure: smtpSecure, // true para 465, false para 587
     auth: {
-      user: process.env.GMAIL_USER,
-      pass: process.env.GMAIL_PASS
+      user: process.env.EMAIL_USER,
+      pass: process.env.CLAVE_EMAIL
+    },
+    tls: {
+      rejectUnauthorized: false // Necesario en algunos servidores con proxy
     }
   })
   console.log('✅ Transporte de email configurado correctamente')
-  console.log('   Host: smtp.gmail.com')
-  console.log('   Puerto: 587 (TLS)')
+  console.log('   Host:', smtpHost)
+  console.log('   Puerto:', smtpPort)
+  console.log('   Email:', process.env.EMAIL_USER)
 } catch (error) {
   console.error('❌ Error al configurar el transporte de email:', error.message)
 }
@@ -68,7 +97,7 @@ app.post('/api/enviar-contacto', async (req, res) => {
 
     // Email al cliente
     const mailOptionsCliente = {
-      from: process.env.GMAIL_USER,
+      from: process.env.EMAIL_USER,
       to: email,
       bcc: process.env.ADMIN_EMAIL,
       subject: 'Hemos recibido tu mensaje - Afrocaucana de Aguas',
@@ -178,9 +207,9 @@ app.post('/api/enviar-contacto', async (req, res) => {
 
     // Email al administrador
     const mailOptionsAdmin = {
-      from: process.env.GMAIL_USER,
+      from: process.env.EMAIL_USER,
       to: process.env.ADMIN_EMAIL,
-      cc: process.env.GMAIL_USER,
+      cc: process.env.EMAIL_USER,
       subject: `📬 Nuevo mensaje de contacto: ${asunto}`,
       html: `
         <!DOCTYPE html>
@@ -342,7 +371,7 @@ app.listen(PORT, () => {
   console.log('\n' + '='.repeat(60))
   console.log('🚀 Servidor ejecutándose en http://localhost:' + PORT)
   console.log('='.repeat(60))
-  console.log('📧 Email de Gmail:', process.env.GMAIL_USER)
+  console.log('📧 Email de envío:', process.env.EMAIL_USER)
   console.log('👤 Email de admin:', process.env.ADMIN_EMAIL)
   console.log('🔗 CORS permitido desde:', process.env.CLIENT_URL)
   console.log('='.repeat(60) + '\n')

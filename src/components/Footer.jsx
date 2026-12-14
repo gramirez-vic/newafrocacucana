@@ -47,11 +47,11 @@ export default function Footer() {
             </p>
             <p className="text-neutral-400 text-sm">
               <a href="tel:3136056804" className="hover:text-primary-400 transition duration-200">
-                Atención al Usuario: +57 313 604 61 83
+                Atención al Usuario: +57 313 605 68 04
               </a>
             </p>
             <p className="text-neutral-400 text-sm">
-              <a href="tel:3136056804" className="hover:text-primary-400 transition duration-200">
+              <a href="tel:3212493179" className="hover:text-primary-400 transition duration-200">
                 Emergencias: +57 321 249 31 79
               </a>
             </p>

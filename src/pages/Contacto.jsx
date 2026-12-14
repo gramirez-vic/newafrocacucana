@@ -102,8 +102,8 @@ export default function Contacto() {
                       </a>
                     </p>
                     <p className="text-neutral-700">
-                      <a href="tel:3136046183" className="hover:text-primary-600 transition font-medium">
-                        Atención al Usuario: +57 313 604 61 83
+                      <a href="tel:3136056804" className="hover:text-primary-600 transition font-medium">
+                        Atención al Usuario: +57 313 605 68 04
                       </a>
                     </p>
                     <p className="text-neutral-700">

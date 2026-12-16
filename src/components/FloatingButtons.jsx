@@ -50,6 +50,7 @@ export default function FloatingButtons() {
             rel="noopener noreferrer"
             className={`${button.bg} w-14 h-14 rounded-full shadow-lg flex items-center justify-center transition-all duration-300 hover:scale-110 hover:shadow-xl overflow-hidden`}
             title={button.label}
+            aria-label={button.label}
           >
 
             {/* Si es icono lucide-react */}
@@ -73,8 +74,10 @@ export default function FloatingButtons() {
       {/* Botón principal (+) */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="bg-red-600 hover:bg-red-700 text-white w-16 h-16 rounded-full shadow-xl flex items-center justify-center transition-all duration-300 hover:scale-110 hover:shadow-2xl"
-        title="Menú"
+        className="bg-[#A45D2C] hover:bg-[#874B25] text-white w-14 h-14 rounded-full shadow-xl flex items-center justify-center transition-all duration-300 hover:scale-110 hover:shadow-2xl"
+        title={isOpen ? "Cerrar menú de accesos" : "Abrir menú de accesos"}
+        aria-label={isOpen ? "Cerrar menú de accesos" : "Abrir menú de accesos"}
+        aria-expanded={isOpen}
       >
         <Plus
           size={32}

@@ -19,6 +19,11 @@ import Pqrs from './pages/Pqrs'
 import ParticipacionCiudadana from './pages/ParticipacionCiudadana'
 import GestionDocumental from './pages/GestionDocumental'
 import './App.css'
+import './InternalPages.css'
+import './pages/TransparencyPage.css'
+import './pages/Servicios.css'
+import './pages/Contacto.css'
+import './pages/Documentos.css'
 
 function App() {
   return (
